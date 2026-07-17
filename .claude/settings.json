@@ -1,0 +1,36 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(bun --version)",
+      "Bash(bun create *)",
+      "Bash(rm -rf /tmp/mafia-scaffold)",
+      "Bash(ls -la /Users/mykhailo/Dev/personal/mafia-manager/tmp/mafia-scaffold 2>&1; echo \"---\"; ls -la /tmp/mafia-scaffold 2>&1)",
+      "Read(//tmp/**)",
+      "Bash(mv tmp/mafia-scaffold/.gitignore tmp/mafia-scaffold/.oxlintrc.json .)",
+      "Bash(rmdir tmp/mafia-scaffold tmp)",
+      "Bash(bun install *)",
+      "Bash(bun add *)",
+      "Bash(rm -f src/App.css src/assets/react.svg src/assets/hero.png)",
+      "Bash(mkdir -p src/types src/engine src/store src/components)",
+      "Bash(bunx tsc *)",
+      "Bash(bun run *)",
+      "Bash(disown)",
+      "Skill(run)",
+      "Skill(run:*)",
+      "Bash(bunx --bun playwright --version)",
+      "Bash(bunx --bun playwright install chromium --with-deps)",
+      "Bash(bun /private/tmp/claude-501/-Users-mykhailo-Dev-personal-mafia-manager/4091a59e-7342-4174-b2a8-3a2547ec0323/scratchpad/verify.mjs)",
+      "Bash(cat)",
+      "Bash(bun /tmp/debug.mjs)",
+      "Bash(bun remove *)",
+      "Bash(pkill -f \"vite --port 5183\")",
+      "Bash(gh auth *)",
+      "Bash(gh repo *)",
+      "Bash(git init *)",
+      "Bash(git add *)"
+    ],
+    "additionalDirectories": [
+      "/private/tmp"
+    ]
+  }
+}
