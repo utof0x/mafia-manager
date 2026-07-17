@@ -13,15 +13,21 @@ export type EliminationReason =
   | "police_shot_by_police" // civilian/other shot by mistake — pairs with police_suicide
   | "police_self_sacrifice" // the police officer, when the shot target wasn't mafia
   | "police_shot_mafia" // mafia player correctly shot by police
-  | "day_vote"
-  | "warnings";
+  | "day_vote";
+
+export const ELIMINATION_REASON_LABELS: Record<EliminationReason, string> = {
+  mafia_kill: "вбитий(-а) мафією",
+  police_shot_by_police: "застрелений(-а) поліцейським (помилково)",
+  police_self_sacrifice: "застрелився(-лася), вистріливши в мирного",
+  police_shot_mafia: "викритий(-а) і застрелений(-а) поліцейським",
+  day_vote: "виведений(-а) голосуванням",
+};
 
 export interface Player {
   id: string;
   name: string;
   role: Role;
   alive: boolean;
-  warnings: number;
   eliminatedOn: { phase: "night" | "day"; roundNumber: number; reason: EliminationReason } | null;
 }
 

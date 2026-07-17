@@ -36,7 +36,6 @@ export function assignRandomRoles(playerNames: string[], counts: RoleCounts): Pl
     name,
     role: pool[i] ?? "civilian",
     alive: true,
-    warnings: 0,
     eliminatedOn: null,
   }));
 }

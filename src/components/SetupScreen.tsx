@@ -1,11 +1,27 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useGameStore } from "../store/gameStore";
 import type { RoleCounts } from "../engine/assignRoles";
 
+const NAMES_STORAGE_KEY = "mafia-manager-player-names";
+
+function loadSavedNames(): string[] {
+  try {
+    const raw = localStorage.getItem(NAMES_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : ["", "", "", ""];
+  } catch {
+    return ["", "", "", ""];
+  }
+}
+
 export function SetupScreen() {
   const startGame = useGameStore((s) => s.startGame);
-  const [names, setNames] = useState<string[]>(["", "", "", ""]);
+  const [names, setNames] = useState<string[]>(loadSavedNames);
   const [counts, setCounts] = useState<RoleCounts>({ mafia: 1, police: 1, doctor: 1, girl: 0 });
+
+  useEffect(() => {
+    localStorage.setItem(NAMES_STORAGE_KEY, JSON.stringify(names));
+  }, [names]);
 
   const specialTotal = counts.mafia + counts.police + counts.doctor + counts.girl;
   const filledNames = names.map((n) => n.trim()).filter(Boolean);

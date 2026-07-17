@@ -1,7 +1,5 @@
-import { useEffect, useRef, useState } from "react";
 import { useGameStore } from "../store/gameStore";
-
-const SPEECH_SECONDS = 60;
+import { ELIMINATION_REASON_LABELS } from "../types/game";
 
 export function DayScreen() {
   const players = useGameStore((s) => s.players);
@@ -13,7 +11,6 @@ export function DayScreen() {
   const currentVotes = useGameStore((s) => s.currentVotes);
   const toggleBallotCandidate = useGameStore((s) => s.toggleBallotCandidate);
   const setVoteCount = useGameStore((s) => s.setVoteCount);
-  const addWarning = useGameStore((s) => s.addWarning);
   const resolveDayVote = useGameStore((s) => s.resolveDayVote);
   const proceedToNextNight = useGameStore((s) => s.proceedToNextNight);
 
@@ -22,32 +19,6 @@ export function DayScreen() {
 
   const alivePlayers = players.filter((p) => p.alive);
 
-  const [speakerId, setSpeakerId] = useState<string | null>(null);
-  const [secondsLeft, setSecondsLeft] = useState(SPEECH_SECONDS);
-  const [running, setRunning] = useState(false);
-  const intervalRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    if (running) {
-      intervalRef.current = window.setInterval(() => {
-        setSecondsLeft((s) => (s > 0 ? s - 1 : 0));
-      }, 1000);
-    }
-    return () => {
-      if (intervalRef.current) window.clearInterval(intervalRef.current);
-    };
-  }, [running]);
-
-  const startSpeech = (playerId: string) => {
-    setSpeakerId(playerId);
-    setSecondsLeft(SPEECH_SECONDS);
-    setRunning(true);
-  };
-
-  const stopSpeech = () => {
-    setRunning(false);
-  };
-
   return (
     <div className="screen day-screen">
       <h1>День {roundNumber}</h1>
@@ -55,15 +26,17 @@ export function DayScreen() {
       <section className="card">
         <h2>Оголошення</h2>
         {lastNight && lastNight.eliminatedPlayerIds.length > 0 ? (
-          <p>
-            Вибули цієї ночі:{" "}
-            <strong>
-              {lastNight.eliminatedPlayerIds
-                .map((id) => players.find((p) => p.id === id)?.name)
-                .filter(Boolean)
-                .join(", ")}
-            </strong>
-          </p>
+          <ul className="summary-list">
+            {lastNight.eliminatedPlayerIds.map((id) => {
+              const p = players.find((pl) => pl.id === id);
+              if (!p) return null;
+              return (
+                <li key={id}>
+                  <strong>{p.name}</strong> — {p.eliminatedOn ? ELIMINATION_REASON_LABELS[p.eliminatedOn.reason] : ""}
+                </li>
+              );
+            })}
+          </ul>
         ) : (
           <p>Цієї ночі ніхто не вибув.</p>
         )}
@@ -76,45 +49,19 @@ export function DayScreen() {
         )}
       </section>
 
-      <section className="card">
-        <h2>Виступи</h2>
-        <div className="speaker-timer">
-          <div className="timer-display">{secondsLeft}s</div>
-          {speakerId && <div className="hint">Говорить: {players.find((p) => p.id === speakerId)?.name}</div>}
-          <div className="timer-controls">
-            <button className="secondary-btn" disabled={!speakerId || running} onClick={() => setRunning(true)}>
-              Старт
-            </button>
-            <button className="secondary-btn" disabled={!running} onClick={stopSpeech}>
-              Пауза
-            </button>
-            <button
-              className="secondary-btn"
-              disabled={!speakerId}
-              onClick={() => setSecondsLeft(SPEECH_SECONDS)}
-            >
-              Скинути
-            </button>
-          </div>
-        </div>
-
-        <ul className="player-speech-list">
-          {alivePlayers.map((p) => {
-            const isAlibi = p.id === currentAlibiPlayerId;
-            const isNominated = currentBallot.includes(p.id);
-            return (
-              <li key={p.id} className="player-speech-row">
-                <span className="player-name">
-                  {p.name} {p.warnings > 0 && <span className="warning-badge">⚠ {p.warnings}/3</span>}
-                  {isAlibi && <span className="alibi-badge">алібі — мовчить</span>}
-                </span>
-                <div className="row-actions">
-                  <button className="icon-btn" disabled={isAlibi} onClick={() => startSpeech(p.id)}>
-                    Говорить
-                  </button>
-                  <button className="icon-btn warn-btn" onClick={() => addWarning(p.id)}>
-                    Попередження
-                  </button>
+      {!todaysVote && (
+        <section className="card">
+          <h2>Голосування</h2>
+          <ul className="player-speech-list">
+            {alivePlayers.map((p) => {
+              const isAlibi = p.id === currentAlibiPlayerId;
+              const isNominated = currentBallot.includes(p.id);
+              return (
+                <li key={p.id} className="player-speech-row">
+                  <span className="player-name">
+                    {p.name}
+                    {isAlibi && <span className="alibi-badge">алібі — мовчить</span>}
+                  </span>
                   <button
                     className={`icon-btn ${isNominated ? "selected" : ""}`}
                     disabled={isAlibi}
@@ -122,16 +69,11 @@ export function DayScreen() {
                   >
                     {isNominated ? "У бюлетені ✓" : "Виставити на голосування"}
                   </button>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
+                </li>
+              );
+            })}
+          </ul>
 
-      {!todaysVote && (
-        <section className="card">
-          <h2>Голосування</h2>
           {currentBallot.length === 0 ? (
             <p className="hint">Ніхто ще не висунутий на голосування.</p>
           ) : (
@@ -153,7 +95,7 @@ export function DayScreen() {
               })}
             </div>
           )}
-          <button className="primary-btn" disabled={currentBallot.length === 0} onClick={resolveDayVote}>
+          <button className="primary-btn" onClick={resolveDayVote}>
             Провести голосування
           </button>
         </section>

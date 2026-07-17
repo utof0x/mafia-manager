@@ -28,7 +28,6 @@ interface GameStore extends GameState {
   resolveCurrentNight: () => void;
   toggleBallotCandidate: (playerId: string) => void;
   setVoteCount: (playerId: string, count: number) => void;
-  addWarning: (playerId: string) => void;
   resolveDayVote: () => void;
   proceedToNextNight: () => void;
   resetGame: () => void;
@@ -145,26 +144,6 @@ export const useGameStore = create<GameStore>()(
 
       setVoteCount: (playerId, count) =>
         set((s) => ({ currentVotes: { ...s.currentVotes, [playerId]: Math.max(0, count) } })),
-
-      addWarning: (playerId) =>
-        set((s) => {
-          const players = s.players.map((p) => {
-            if (p.id !== playerId) return p;
-            const warnings = p.warnings + 1;
-            const excluded = warnings >= 3;
-            return {
-              ...p,
-              warnings,
-              alive: excluded ? false : p.alive,
-              eliminatedOn:
-                excluded && !p.eliminatedOn
-                  ? { phase: "day" as const, roundNumber: s.roundNumber, reason: "warnings" as const }
-                  : p.eliminatedOn,
-            };
-          });
-          const winner = checkWinner(players);
-          return { players, phase: winner ? "gameover" : s.phase, winner };
-        }),
 
       resolveDayVote: () => {
         const s = get();

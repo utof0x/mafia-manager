@@ -123,6 +123,16 @@ export function NightScreen() {
               }
             />
           )}
+          {currentNightActions.police?.type === "check" && currentNightActions.police.targetId && (
+            <p className="hint">
+              Результат перевірки:{" "}
+              <strong>
+                {players.find((p) => p.id === currentNightActions.police?.targetId)?.role === "mafia"
+                  ? "Мафія"
+                  : "Не мафія"}
+              </strong>
+            </p>
+          )}
           <button className="primary-btn" onClick={advanceNightSubPhase}>
             Далі →
           </button>

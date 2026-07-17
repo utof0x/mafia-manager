@@ -8,7 +8,6 @@
   --accent-contrast: #ffffff;
   --danger: #dc2626;
   --success: #16a34a;
-  --warning: #d97706;
   --shadow: rgba(20, 16, 30, 0.08) 0 4px 16px -4px;
 
   --sans: system-ui, "Segoe UI", Roboto, sans-serif;
@@ -250,27 +249,6 @@ button:disabled {
   gap: 6px;
 }
 
-.speaker-timer {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 12px;
-}
-
-.timer-display {
-  font-size: 32px;
-  font-weight: 700;
-  color: var(--text-h);
-  min-width: 70px;
-}
-
-.timer-controls {
-  display: flex;
-  gap: 8px;
-}
-
 .player-speech-list {
   list-style: none;
   padding: 0;
@@ -302,27 +280,12 @@ button:disabled {
   gap: 8px;
 }
 
-.row-actions {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.warning-badge {
-  color: var(--warning);
-  font-size: 12px;
-}
-
 .alibi-badge {
   color: var(--accent);
   font-size: 12px;
   border: 1px solid var(--accent);
   padding: 1px 8px;
   border-radius: 999px;
-}
-
-.warn-btn {
-  color: var(--warning);
 }
 
 .vote-inputs {
