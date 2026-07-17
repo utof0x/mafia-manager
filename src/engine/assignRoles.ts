@@ -29,13 +29,27 @@ function shuffle<T>(arr: T[]): T[] {
   return result;
 }
 
-export function assignRandomRoles(playerNames: string[], counts: RoleCounts): Player[] {
-  const pool = shuffle(buildRolePool(playerNames.length, counts));
+export function buildPlayersFromRoles(playerNames: string[], roles: Role[]): Player[] {
   return playerNames.map((name, i) => ({
     id: crypto.randomUUID(),
     name,
-    role: pool[i] ?? "civilian",
+    role: roles[i] ?? "civilian",
     alive: true,
     eliminatedOn: null,
   }));
+}
+
+export function assignRandomRoles(playerNames: string[], counts: RoleCounts): Player[] {
+  const pool = shuffle(buildRolePool(playerNames.length, counts));
+  return buildPlayersFromRoles(playerNames, pool);
+}
+
+export type RoleAssignment =
+  | { mode: "random"; counts: RoleCounts }
+  | { mode: "manual"; roles: Role[] };
+
+export function assignRoles(playerNames: string[], assignment: RoleAssignment): Player[] {
+  return assignment.mode === "manual"
+    ? buildPlayersFromRoles(playerNames, assignment.roles)
+    : assignRandomRoles(playerNames, assignment.counts);
 }

@@ -151,6 +151,22 @@ button:disabled {
   align-self: flex-start;
 }
 
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.section-header h2 {
+  margin: 0;
+}
+
+.mode-toggle {
+  display: flex;
+  gap: 8px;
+}
+
 .player-inputs {
   display: flex;
   flex-direction: column;
@@ -165,6 +181,15 @@ button:disabled {
 
 .player-input-row input {
   flex: 1;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-h);
+  font: inherit;
+}
+
+.role-select {
   padding: 8px 10px;
   border-radius: 8px;
   border: 1px solid var(--border);

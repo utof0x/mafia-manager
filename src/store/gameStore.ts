@@ -5,8 +5,8 @@ import type {
   NightSubPhase,
   PoliceNightAction,
 } from "../types/game";
-import type { RoleCounts } from "../engine/assignRoles";
-import { assignRandomRoles } from "../engine/assignRoles";
+import type { RoleAssignment } from "../engine/assignRoles";
+import { assignRoles } from "../engine/assignRoles";
 import { resolveNight } from "../engine/nightResolution";
 import { resolveVote } from "../engine/dayVoting";
 import { checkWinner } from "../engine/winCondition";
@@ -19,7 +19,7 @@ const EMPTY_NIGHT_ACTIONS = {
 };
 
 interface GameStore extends GameState {
-  startGame: (playerNames: string[], counts: RoleCounts) => void;
+  startGame: (playerNames: string[], assignment: RoleAssignment) => void;
   setMafiaTarget: (playerId: string | null) => void;
   setPoliceAction: (action: PoliceNightAction) => void;
   setDoctorSave: (playerId: string | null) => void;
@@ -73,8 +73,8 @@ export const useGameStore = create<GameStore>()(
     (set, get) => ({
       ...initialState,
 
-      startGame: (playerNames, counts) => {
-        const players = assignRandomRoles(playerNames, counts);
+      startGame: (playerNames, assignment) => {
+        const players = assignRoles(playerNames, assignment);
         const startSubPhase = players.some((p) => p.role === "mafia")
           ? "mafia"
           : nextSubPhaseForRoles("mafia", players);
